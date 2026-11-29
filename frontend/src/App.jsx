@@ -1,6 +1,9 @@
 import { useState } from "react";
 import MeetingRoom from "./MeetingRoom";
 import "./App.css";
+import Auth from "./Auth";
+import "./App.css";
+
 
 function App() {
   const [meetingCode, setMeetingCode] = useState("");
@@ -8,7 +11,12 @@ function App() {
   const [inMeeting, setInMeeting] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+const [user, setUser] = useState(() => {
+  const token = sessionStorage.getItem("token");
+  const savedUser = sessionStorage.getItem("user");
 
+  return token && savedUser ? JSON.parse(savedUser) : null;
+});
   const createMeeting = async () => {
     setLoading(true);
     setError("");
@@ -18,9 +26,10 @@ function App() {
         "http://localhost:8000/api/v1/meeting/create",
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+         headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+         },
         }
       );
 
@@ -55,9 +64,10 @@ function App() {
         "http://localhost:8000/api/v1/meeting/join",
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+        headers: {
+         "Content-Type": "application/json",
+         "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+        },
           body: JSON.stringify({
             meetingCode: cleanCode,
           }),
@@ -78,6 +88,10 @@ function App() {
       setLoading(false);
     }
   };
+
+  if (!user) {
+     return <Auth onAuthSuccess={setUser} />;
+   }
 
   if (inMeeting) {
     return <MeetingRoom meetingCode={meetingCode} />;
