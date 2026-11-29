@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import "./Auth.css";
 
@@ -9,7 +10,6 @@ function Auth({ onAuthSuccess }) {
     email: "",
     password: ""
   });
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -68,27 +68,43 @@ function Auth({ onAuthSuccess }) {
           password: ""
         });
       }
-    } catch (error) {
-      setError(error.message);
+    } catch (err) {
+      setError(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
+  };
+
+  const switchMode = () => {
+    setIsLogin(!isLogin);
+    setError("");
+    setMessage("");
+    setFormData({
+      name: "",
+      username: "",
+      email: formData.email,
+      password: ""
+    });
   };
 
   return (
     <div className="auth-page">
       <div className="auth-container">
 
-        {/* LEFT: AUTHENTICATION FORM */}
+        {/* LEFT PANEL */}
         <section className="auth-left">
 
-          <div className="auth-logo">
-            <span>voxa<span className="logo-dot">.</span></span>
-          </div>
+          <a href="/" className="auth-logo">
+            voxa<span>.</span>
+          </a>
 
           <div className="auth-heading">
+            <span className="auth-eyebrow">
+              {isLogin ? "WELCOME BACK" : "GET STARTED"}
+            </span>
+
             <h1>
-              {isLogin ? "Welcome back" : "Create an account"}
+              {isLogin ? "Welcome back." : "Create your account."}
             </h1>
 
             <p>
@@ -103,8 +119,9 @@ function Auth({ onAuthSuccess }) {
             {!isLogin && (
               <>
                 <div className="auth-field">
-                  <label>Full name</label>
+                  <label htmlFor="name">Full name</label>
                   <input
+                    id="name"
                     type="text"
                     name="name"
                     placeholder="Enter your full name"
@@ -115,8 +132,9 @@ function Auth({ onAuthSuccess }) {
                 </div>
 
                 <div className="auth-field">
-                  <label>Username</label>
+                  <label htmlFor="username">Username</label>
                   <input
+                    id="username"
                     type="text"
                     name="username"
                     placeholder="Choose a username"
@@ -129,11 +147,12 @@ function Auth({ onAuthSuccess }) {
             )}
 
             <div className="auth-field">
-              <label>Email</label>
+              <label htmlFor="email">Email address</label>
               <input
+                id="email"
                 type="email"
                 name="email"
-                placeholder="Enter your email address"
+                placeholder="name@example.com"
                 value={formData.email}
                 onChange={handleChange}
                 required
@@ -141,8 +160,9 @@ function Auth({ onAuthSuccess }) {
             </div>
 
             <div className="auth-field">
-              <label>Password</label>
+              <label htmlFor="password">Password</label>
               <input
+                id="password"
                 type="password"
                 name="password"
                 placeholder="Enter your password"
@@ -152,13 +172,8 @@ function Auth({ onAuthSuccess }) {
               />
             </div>
 
-            {error && (
-              <p className="auth-error">{error}</p>
-            )}
-
-            {message && (
-              <p className="auth-success">{message}</p>
-            )}
+            {error && <p className="auth-error">{error}</p>}
+            {message && <p className="auth-success">{message}</p>}
 
             <button
               type="submit"
@@ -173,43 +188,37 @@ function Auth({ onAuthSuccess }) {
 
               <i className="fa-solid fa-arrow-right"></i>
             </button>
-
           </form>
 
           <div className="auth-bottom">
             <span>
               {isLogin
                 ? "Don't have an account?"
-                : "Have an account?"}
+                : "Already have an account?"}
             </span>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsLogin(!isLogin);
-                setError("");
-                setMessage("");
-              }}
-            >
+            <button type="button" onClick={switchMode}>
               {isLogin ? "Sign up" : "Sign in"}
             </button>
           </div>
 
-          <div className="auth-terms">
+          <p className="auth-footer">
             Simple. Personal. Connected.
-          </div>
+          </p>
 
         </section>
 
-        {/* RIGHT: IMAGE AND MEETING PREVIEW */}
+        {/* RIGHT PANEL */}
         <section className="auth-right">
 
-          <div className="photo-overlay"></div>
+          <div className="auth-photo-overlay"></div>
 
           <div className="photo-top">
             <span className="photo-tag">VOXA · CONNECT</span>
+
             <span className="photo-status">
-              <span></span> LIVE COLLABORATION
+              <span></span>
+              LIVE COLLABORATION
             </span>
           </div>
 
@@ -244,6 +253,7 @@ function Auth({ onAuthSuccess }) {
             <span className="card-dot"></span>
             <strong>Daily stand-up</strong>
             <small>10:00 AM – 10:30 AM</small>
+
             <div className="mini-avatars">
               <span>A</span>
               <span>S</span>
@@ -257,6 +267,7 @@ function Auth({ onAuthSuccess }) {
               <br />
               when we connect.
             </h2>
+
             <p>
               Share ideas. Collaborate. Make every conversation count.
             </p>
